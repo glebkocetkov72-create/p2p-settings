@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Настройки бота</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;margin:16px;background:var(--tg-theme-bg-color,#fff);color:var(--tg-theme-text-color,#111)}
+label{display:block;margin:14px 0 6px}
+input,button{box-sizing:border-box;width:100%;font-size:18px;padding:12px;border-radius:10px}
+input{border:1px solid #999;background:transparent;color:inherit}
+button{margin-top:22px;border:0;background:var(--tg-theme-button-color,#2a7de1);color:var(--tg-theme-button-text-color,#fff)}
+#err{color:#d33}
+</style>
+</head>
+<body>
+<label for="price">Курс не выше, руб.</label><input id="price" inputmode="decimal">
+<label for="low">Лимит от, руб.</label><input id="low" inputmode="numeric">
+<label for="high">Лимит до, руб.</label><input id="high" inputmode="numeric">
+<button id="save">Сохранить</button>
+<p id="err"></p>
+<script>
+const q = new URLSearchParams(location.search);
+const ids = ["price", "low", "high"];
+const defaults = {price: "93", low: "5000", high: "20000"};
+ids.forEach(id => document.getElementById(id).value = q.get(id) || defaults[id]);
+window.Telegram?.WebApp.ready();
+document.getElementById("save").onclick = () => {
+  const d = {};
+  ids.forEach(id => d[id] = document.getElementById(id).value.replace(",", ".").replace(/\s/g, ""));
+  const ok = ids.every(id => Number(d[id]) > 0) && Number(d.low) <= Number(d.high);
+  if (!ok) { document.getElementById("err").textContent = "Проверьте числа: «от» не больше «до»."; return; }
+  window.Telegram.WebApp.sendData(JSON.stringify(d));
+};
+</script>
+</body>
+</html>
